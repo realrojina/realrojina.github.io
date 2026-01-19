@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>노진화 박사 홈페이지</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans KR', sans-serif; background: #f8f9fa; color: #333; line-height: 1.7; }
+        
+        header { background: #fff; border-bottom: 1px solid #e9ecef; position: sticky; top: 0; z-index: 100; }
+        .header-inner { max-width: 900px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        .logo { font-size: 18px; font-weight: 600; color: #333; text-decoration: none; cursor: pointer; }
+        .logo:hover { color: #2563eb; }
+        
+        nav { display: flex; gap: 4px; flex-wrap: wrap; }
+        nav a { padding: 8px 12px; text-decoration: none; color: #666; font-size: 13px; border-radius: 6px; transition: all 0.2s; cursor: pointer; }
+        nav a:hover, nav a.active { background: #eff6ff; color: #2563eb; }
+        
+        .menu-toggle { display: none; background: none; border: none; font-size: 24px; cursor: pointer; }
+        
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            nav { display: none; position: absolute; top: 60px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 16px; border-bottom: 1px solid #e9ecef; }
+            nav.show { display: flex; }
+            nav a { padding: 12px 16px; }
+        }
+        
+        main { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+        section { display: none; }
+        section.active { display: block; }
+        
+        .hero { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); border-radius: 16px; padding: 48px 32px; text-align: center; color: #fff; margin-bottom: 24px; }
+        .hero-badge { display: inline-block; background: rgba(255,255,255,0.15); padding: 6px 16px; border-radius: 20px; font-size: 12px; letter-spacing: 1px; margin-bottom: 16px; }
+        .hero h1 { font-size: 28px; font-weight: 600; margin-bottom: 12px; }
+        .hero p { font-size: 14px; opacity: 0.9; }
+        
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .card { background: #fff; border: 1px solid #e9ecef; border-radius: 12px; padding: 20px; transition: all 0.2s; }
+        .card:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.1); }
+        .card-icon { width: 40px; height: 40px; background: #eff6ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 18px; }
+        .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .card p { font-size: 12px; color: #666; }
+        
+        .content-box { background: #fff; border: 1px solid #e9ecef; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .content-box h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: #333; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-header h2 { margin-bottom: 0; }
+        .view-all { font-size: 12px; color: #2563eb; text-decoration: none; cursor: pointer; }
+        .view-all:hover { text-decoration: underline; }
+        
+        .page-title { font-size: 20px; font-weight: 600; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e9ecef; }
+        
+        .item-list { list-style: none; }
+        .item-list li { padding: 12px 0; border-bottom: 1px solid #f1f3f4; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .item-list li:last-child { border-bottom: none; }
+        .item-list .date { color: #999; font-size: 12px; }
+        .item-list .title { color: #333; cursor: pointer; }
+        .item-list .title:hover { color: #2563eb; }
+        
+        .tag { display: inline-block; padding: 4px 10px; background: #eff6ff; color: #2563eb; font-size: 11px; border-radius: 4px; margin-right: 6px; margin-bottom: 6px; }
+        .tag.green { background: #dcfce7; color: #16a34a; }
+        .tag.gray { background: #f3f4f6; color: #6b7280; }
+        
+        .profile-header { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 20px; }
+        .profile-photo { width: 100px; height: 120px; background: linear-gradient(135deg, #e0e7ef, #c9d4e0); border-radius: 12px; flex-shrink: 0; overflow: hidden; }
+        .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-info h2 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+        .profile-info .position { color: #2563eb; font-size: 14px; margin-bottom: 12px; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag-list span { padding: 4px 12px; background: #f3f4f6; border-radius: 20px; font-size: 12px; color: #555; }
+        
+        @media (max-width: 500px) {
+            .profile-header { flex-direction: column; align-items: center; text-align: center; }
+            .tag-list { justify-content: center; }
+        }
+        
+        .info-row { display: flex; padding: 10px 0; border-bottom: 1px solid #f1f3f4; font-size: 14px; }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { width: 50px; color: #999; flex-shrink: 0; }
+        .info-row .value { color: #333; }
+        
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+        .course-item { padding: 16px; background: #f8f9fa; border-radius: 10px; }
+        .course-item h4 { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+        .course-item p { font-size: 12px; color: #666; }
+        
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .gallery-item { aspect-ratio: 1; background: linear-gradient(135deg, #e0e7ef, #c9d4e0); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
+        .gallery-item:hover { transform: scale(1.03); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #2563eb; }
+        .form-group textarea { resize: vertical; min-height: 120px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+        
+        .btn { display: inline-block; padding: 12px 24px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%; }
+        .btn:hover { background: #1d4ed8; }
+        
+        .faq-item { padding: 16px; background: #f8f9fa; border-radius: 10px; margin-bottom: 12px; }
+        .faq-item .q { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: #333; }
+        .faq-item .a { font-size: 13px; color: #666; }
+        
+        .paper-item { padding: 16px; background: #f8f9fa; border-radius: 10px; margin-bottom: 12px; }
+        .paper-item h4 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: #333; line-height: 1.5; }
+        .paper-item .meta { font-size: 12px; color: #666; }
+        
+        .activity-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f3f4; }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-item .role { font-size: 11px; padding: 4px 10px; background: #eff6ff; color: #2563eb; border-radius: 4px; flex-shrink: 0; }
+        .activity-item .org { font-size: 14px; color: #333; }
+        
+        footer { border-top: 1px solid #e9ecef; background: #fff; padding: 24px 20px; text-align: center; }
+        footer p { font-size: 13px; color: #999; }
+        
+        .channel-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+        .channel-links a { padding: 8px 16px; background: #f3f4f6; border-radius: 20px; font-size: 13px; color: #555; text-decoration: none; transition: all 0.2s; }
+        .channel-links a:hover { background: #2563eb; color: #fff; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a class="logo" onclick="showSection('home')">노진화 박사 홈페이지</a>
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+            <nav id="nav">
+                <a onclick="showSection('home')" class="active">홈</a>
+                <a onclick="showSection('profile')">프로필</a>
+                <a onclick="showSection('column')">고전 칼럼</a>
+                <a onclick="showSection('publications')">저서 및 학술연구</a>
+                <a onclick="showSection('activities')">강의 및 외부활동</a>
+                <a onclick="showSection('art')">취미_미술</a>
+                <a onclick="showSection('qna')">Q&A</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- 홈 -->
+        <section id="home" class="active">
+            <div class="hero">
+                <div class="hero-badge">Professor · Researcher · Writer</div>
+                <h1>노진화 박사</h1>
+                <p>고전과 기호학으로 삶을 읽고, AI 시대의 소통을 연구합니다</p>
+            </div>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🎓</div>
+                    <h3>기호학 박사</h3>
+                    <p>인하대학교</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👨‍🏫</div>
+                    <h3>교수</h3>
+                    <p>중부대학교</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">✍️</div>
+                    <h3>칼럼리스트</h3>
+                    <p>한경 월간리쿠르트</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🤖</div>
+                    <h3>AI 연구</h3>
+                    <p>Roh-KAI 코칭</p>
+                </div>
+            </div>
+            
+            <div class="content-box">
+                <div class="section-header">
+                    <h2>📚 최근 고전 칼럼</h2>
+                    <a class="view-all" onclick="showSection('column')">전체보기 →</a>
+                </div>
+                <ul class="item-list">
+                    <li><span class="title" onclick="showSection('column')">논어로 읽는 리더의 조건</span><span class="date">2025.01.14</span></li>
+                    <li><span class="title" onclick="showSection('column')">몽테뉴가 말하는 자기 인식</span><span class="date">2025.01.07</span></li>
+                    <li><span class="title" onclick="showSection('column')">스토아 철학과 감정 관리</span><span class="date">2024.12.28</span></li>
+                </ul>
+            </div>
+            
+            <div class="content-box">
+                <div class="section-header">
+                    <h2>🎤 강의 주제</h2>
+                    <a class="view-all" onclick="showSection('activities')">전체보기 →</a>
+                </div>
+                <ul class="item-list">
+                    <li><span class="title">고전으로 만나는 경영자 리더십</span><span class="tag">6테마</span></li>
+                    <li><span class="title">딥테크 기술과 인문학</span></li>
+                    <li><span class="title">대중문화와 미디어 기호읽기</span></li>
+                    <li><span class="title">대화의 기술</span></li>
+                </ul>
+            </div>
+            
+            <div class="channel-links">
+                <a href="#">📝 브런치</a>
+                <a href="#">🎙️ 팟캐스트</a>
+                <a href="#">💬 스레드</a>
+                <a href="#">📺 유튜브</a>
+                <a href="#">📸 인스타그램</a>
+            </div>
+        </section>
+
+        <!-- 프로필 -->
+        <section id="profile">
+            <h1 class="page-title">프로필</h1>
+            
+            <div class="content-box">
+                <div class="profile-header">
+                    <div class="profile-photo"></div>
+                    <div class="profile-info">
+                        <h2>노진화</h2>
+                        <p class="position">중부대학교 학생성장교양학부 교수</p>
+                        <div class="tag-list">
+                            <span>기호학</span>
+                            <span>전략커뮤니케이션</span>
+                            <span>AI 코칭</span>
+                            <span>고전 인문학</span>
+                            <span>대화법</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-box">
+                <h2>💼 경력</h2>
+                <div style="margin-top: 12px;">
+                    <div class="activity-item"><span class="role">현</span><span class="org">중부대학교 학생성장교양학부 교수</span></div>
+                    <div class="activity-item"><span class="role">현</span><span class="org">NIA 한국지능정보사회진흥원 평가위원</span></div>
+                    <div class="activity-item"><span class="role">현</span><span class="org">건강보험심사평가원 평가위원</span></div>
+                    <div class="activity-item"><span class="role">현</span><span class="org">송파구 ICT 자문위원</span></div>
+                    <div class="activity-item"><span class="role">현</span><span class="org">성남산업진흥원 자문위원</span></div>
+                    <div class="activity-item"><span class="role">현</span><span class="org">한경 월간리쿠르트 &lt;고전_문화기호읽기&gt; 칼럼리스트</span></div>
+                    <div class="activity-item"><span class="role">현</span><span class="org">(사)더 생명나무 두란노 어머니학교 자문위원</span></div>
+                    <div class="activity-item"><span class="role" style="background:#f3f4f6;color:#666;">전</span><span class="org">인하대학교 문화예술경영학과 T/A</span></div>
+                    <div class="activity-item"><span class="role" style="background:#f3f4f6;color:#666;">전</span><span class="org">인하대학교 인터랙티브콘텐츠 & 인지기호 LAB 연구원</span></div>
+                    <div class="activity-item"><span class="role" style="background:#f3f4f6;color:#666;">전</span><span class="org">밸류커뮤니케이션 대표</span></div>
+                </div>
+            </div>
+            
+            <div class="content-box">
+                <h2>🎓 학력</h2>
+                <div style="margin-top: 12px;">
+                    <div class="info-row"><span class="label"><span class="tag">박사</span></span><span class="value">인하대학교 일반대학원 인터랙티브콘텐츠(기호학)</span></div>
+                    <div class="info-row"><span class="label"><span class="tag gray">석사</span></span><span class="value">경희대학교 언론정보대학원 전략커뮤니케이션 언론학</span></div>
+                </div>
+            </div>
+            
+            <div class="content-box">
+                <h2>📖 교양 강의 주제</h2>
+                <div class="course-grid" style="margin-top: 12px;">
+                    <div class="course-item">
+                        <h4>고전으로 만나는 경영자 리더십</h4>
+                        <p>#자기 #도전 #성장 #극복 #성숙 #생존</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>딥테크 기술과 인문학</h4>
+                        <p>AI 시대의 인문학적 통찰</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>대중문화와 미디어 기호읽기</h4>
+                        <p>기호학 관점의 미디어 분석</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>대화의 기술</h4>
+                        <p>부부, 청소년, 부모 관계를 리셋하라</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 고전 칼럼 -->
+        <section id="column">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e9ecef;">
+                <h1 style="font-size: 20px; font-weight: 600;">고전 칼럼</h1>
+                <span style="font-size: 13px; color: #666;">한경 월간리쿠르트 연재</span>
+            </div>
+            
+            <div class="content-box">
+                <ul class="item-list">
+                    <li><span class="title">논어로 읽는 리더의 조건</span><span class="date">2025.01.14</span></li>
+                    <li><span class="title">몽테뉴가 말하는 자기 인식의 첫 단계</span><span class="date">2025.01.07</span></li>
+                    <li><span class="title">스토아 철학과 감정 관리</span><span class="date">2024.12.28</span></li>
+                    <li><span class="title">도스토예프스키가 보여주는 인간의 이중성</span><span class="date">2024.12.21</span></li>
+                    <li><span class="title">플라톤의 동굴 비유와 현대 미디어</span><span class="date">2024.12.14</span></li>
+                    <li><span class="title">아리스토텔레스의 중용과 의사결정</span><span class="date">2024.12.07</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 저서 및 학술연구 -->
+        <section id="publications">
+            <h1 class="page-title">저서 및 학술연구</h1>
+            
+            <div class="content-box">
+                <h2>📄 논문 및 발표</h2>
+                <div style="margin-top: 12px;">
+                    <div class="paper-item">
+                        <h4>생성형 AI 기반 Roh-KAI 코칭 시스템과 인간의 상호작용에 관한 탐색적 연구: 사회적 존재감, 신뢰, 자기효능감을 중심으로</h4>
+                        <p class="meta">한국코칭학회 · 2025</p>
+                    </div>
+                    <div class="paper-item">
+                        <h4>생성형 AI기반 위성정보 서비스 활용에 관한 연구</h4>
+                        <p class="meta">대한탐사학회 발표 · 2023</p>
+                    </div>
+                    <div class="paper-item">
+                        <h4>위성정보 활용 사업의 생태계 모델과 콘텐츠 연구</h4>
+                        <p class="meta">대한탐사학회 공저 · 2023</p>
+                    </div>
+                    <div class="paper-item">
+                        <h4>고양시 역사문화자원 개발과 활용에 관한연구</h4>
+                        <p class="meta">중부대학교 공저 · 2023</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-box">
+                <h2>📚 저서</h2>
+                <p style="margin-top: 12px; font-size: 14px; color: #666;">24권 자기계발 시리즈 (자기 · 도전 · 성장 · 극복 · 성숙 · 생존)</p>
+            </div>
+        </section>
+
+        <!-- 강의 및 외부활동 -->
+        <section id="activities">
+            <h1 class="page-title">강의 및 외부활동</h1>
+            
+            <div class="content-box">
+                <h2>🟢 현재 활동</h2>
+                <div style="margin-top: 12px;">
+                    <div class="activity-item"><span class="role">교수</span><span class="org">중부대학교 학생성장교양학부</span></div>
+                    <div class="activity-item"><span class="role">평가위원</span><span class="org">NIA 한국지능정보사회진흥원</span></div>
+                    <div class="activity-item"><span class="role">평가위원</span><span class="org">건강보험심사평가원</span></div>
+                    <div class="activity-item"><span class="role">자문위원</span><span class="org">송파구 ICT</span></div>
+                    <div class="activity-item"><span class="role">자문위원</span><span class="org">성남산업진흥원</span></div>
+                    <div class="activity-item"><span class="role">칼럼리스트</span><span class="org">한경 월간리쿠르트</span></div>
+                </div>
+            </div>
+            
+            <div class="content-box">
+                <h2>📚 강의 분야</h2>
+                <div class="course-grid" style="margin-top: 12px;">
+                    <div class="course-item">
+                        <h4>고전으로 만나는 경영자 리더십</h4>
+                        <p>6가지 테마: 자기, 도전, 성장, 극복, 성숙, 생존</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>딥테크 기술과 인문학</h4>
+                        <p>AI 시대에 필요한 인문학적 통찰</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>대중문화와 미디어 기호읽기</h4>
+                        <p>기호학 관점에서 미디어와 대중문화 분석</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>대화의 기술</h4>
+                        <p>부부, 청소년, 부모 관계 소통</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 취미_미술 -->
+        <section id="art">
+            <h1 class="page-title">취미_미술</h1>
+            
+            <div class="content-box">
+                <div class="gallery-grid">
+                    <div class="gallery-item"></div>
+                    <div class="gallery-item"></div>
+                    <div class="gallery-item"></div>
+                    <div class="gallery-item"></div>
+                    <div class="gallery-item"></div>
+                    <div class="gallery-item"></div>
+                </div>
+                <p style="text-align: center; margin-top: 20px; font-size: 13px; color: #999;">작품 이미지가 이곳에 표시됩니다</p>
+            </div>
+        </section>
+
+        <!-- Q&A -->
+        <section id="qna">
+            <h1 class="page-title">Q&A</h1>
+            
+            <div class="content-box">
+                <h2>💬 문의하기</h2>
+                <form style="margin-top: 16px;" action="https://formspree.io/f/yourformid" method="POST">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>이름</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>이메일</label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>문의 유형</label>
+                        <select name="type">
+                            <option>강의 문의</option>
+                            <option>워크숍 문의</option>
+                            <option>기고 요청</option>
+                            <option>협업 제안</option>
+                            <option>기타</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>문의 내용</label>
+                        <textarea name="message" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">보내기</button>
+                </form>
+            </div>
+            
+            <div class="content-box">
+                <h2>❓ 자주 묻는 질문</h2>
+                <div style="margin-top: 12px;">
+                    <div class="faq-item">
+                        <p class="q">Q. 강의 의뢰는 어떻게 하나요?</p>
+                        <p class="a">A. 위 문의 폼을 통해 연락주시면 상세히 안내드립니다.</p>
+                    </div>
+                    <div class="faq-item">
+                        <p class="q">Q. 온라인 강의도 가능한가요?</p>
+                        <p class="a">A. 네, Zoom 등을 통한 온라인 강의도 진행합니다.</p>
+                    </div>
+                    <div class="faq-item">
+                        <p class="q">Q. 강의 비용은 어떻게 되나요?</p>
+                        <p class="a">A. 강의 형태와 시간에 따라 다릅니다. 문의 시 상세히 안내드립니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 노진화. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelector(`nav a[onclick="showSection('${id}')"]`).classList.add('active');
+            document.getElementById('nav').classList.remove('show');
+            window.scrollTo(0, 0);
+        }
+        
+        function toggleMenu() {
+            document.getElementById('nav').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>
